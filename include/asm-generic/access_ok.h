@@ -37,6 +37,14 @@ static inline int __access_ok(const void __user *ptr, unsigned long size)
 	    !IS_ENABLED(CONFIG_MMU))
 		return true;
 
+	/*
+	 * An Alaska handle (bits 63:62 = 10) is above TASK_SIZE. The user
+	 * access routines translate it to a user address before the access,
+	 * and the access faults if that address is not mapped.
+	 */
+	if (IS_ENABLED(CONFIG_RISCV) && (addr >> 62) == 0x2)
+		return true;
+
 	return (size <= limit) && (addr <= (limit - size));
 }
 #endif

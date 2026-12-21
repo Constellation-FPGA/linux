@@ -130,7 +130,7 @@ do {								\
  */
 #define __get_user(x, ptr)					\
 ({								\
-	const __typeof__(*(ptr)) __user *__gu_ptr = (ptr);	\
+	const __typeof__(*(ptr)) __user *__gu_ptr = alaska_translate(ptr);	\
 	long __gu_err = 0;					\
 								\
 	__chk_user_ptr(__gu_ptr);				\
@@ -161,7 +161,7 @@ do {								\
  */
 #define get_user(x, ptr)					\
 ({								\
-	const __typeof__(*(ptr)) __user *__p = (ptr);		\
+	const __typeof__(*(ptr)) __user *__p = alaska_translate(ptr);	\
 	might_fault();						\
 	access_ok(__p, sizeof(*__p)) ?		\
 		__get_user((x), __p) :				\
@@ -246,7 +246,7 @@ do {								\
  */
 #define __put_user(x, ptr)					\
 ({								\
-	__typeof__(*(ptr)) __user *__gu_ptr = (ptr);		\
+	__typeof__(*(ptr)) __user *__gu_ptr = alaska_translate(ptr);	\
 	__typeof__(*__gu_ptr) __val = (x);			\
 	long __pu_err = 0;					\
 								\
@@ -277,7 +277,7 @@ do {								\
  */
 #define put_user(x, ptr)					\
 ({								\
-	__typeof__(*(ptr)) __user *__p = (ptr);			\
+	__typeof__(*(ptr)) __user *__p = alaska_translate(ptr);	\
 	might_fault();						\
 	access_ok(__p, sizeof(*__p)) ?		\
 		__put_user((x), __p) :				\
@@ -290,16 +290,18 @@ unsigned long __must_check __asm_copy_to_user(void __user *to,
 unsigned long __must_check __asm_copy_from_user(void *to,
 	const void __user *from, unsigned long n);
 
+#include <linux/alaska.h>
+
 static inline unsigned long
 raw_copy_from_user(void *to, const void __user *from, unsigned long n)
 {
-	return __asm_copy_from_user(to, from, n);
+	return __asm_copy_from_user(to, alaska_translate(from), n);
 }
 
 static inline unsigned long
 raw_copy_to_user(void __user *to, const void *from, unsigned long n)
 {
-	return __asm_copy_to_user(to, from, n);
+	return __asm_copy_to_user(alaska_translate(to), from, n);
 }
 
 extern long strncpy_from_user(char *dest, const char __user *src, long count);
