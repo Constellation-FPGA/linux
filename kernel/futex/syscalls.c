@@ -89,8 +89,8 @@ long do_futex(u32 __user *uaddr, int op, u32 val, ktime_t *timeout,
 	unsigned int flags = 0;
 
 	/* The futex key is the object address, not the handle. */
-	uaddr = alaska_translate(uaddr);
-	uaddr2 = alaska_translate(uaddr2);
+	uaddr = alaska_translate_write(uaddr);
+	uaddr2 = alaska_translate_write(uaddr2);
 
 	if (!(op & FUTEX_PRIVATE_FLAG))
 		flags |= FLAGS_SHARED;

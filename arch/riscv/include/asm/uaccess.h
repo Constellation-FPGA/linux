@@ -246,7 +246,7 @@ do {								\
  */
 #define __put_user(x, ptr)					\
 ({								\
-	__typeof__(*(ptr)) __user *__gu_ptr = alaska_translate(ptr);	\
+	__typeof__(*(ptr)) __user *__gu_ptr = alaska_translate_write(ptr);	\
 	__typeof__(*__gu_ptr) __val = (x);			\
 	long __pu_err = 0;					\
 								\
@@ -277,7 +277,7 @@ do {								\
  */
 #define put_user(x, ptr)					\
 ({								\
-	__typeof__(*(ptr)) __user *__p = alaska_translate(ptr);	\
+	__typeof__(*(ptr)) __user *__p = alaska_translate_write(ptr);	\
 	might_fault();						\
 	access_ok(__p, sizeof(*__p)) ?		\
 		__put_user((x), __p) :				\
@@ -301,7 +301,7 @@ raw_copy_from_user(void *to, const void __user *from, unsigned long n)
 static inline unsigned long
 raw_copy_to_user(void __user *to, const void *from, unsigned long n)
 {
-	return __asm_copy_to_user(alaska_translate(to), from, n);
+	return __asm_copy_to_user(alaska_translate_write(to), from, n);
 }
 
 extern long strncpy_from_user(char *dest, const char __user *src, long count);
